@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HEXAX Data Repository - Ironforge Archive (RESTRICTED)</title>
+    <style>
+        /* --- Core Variables and Fonts --- */
+        :root {
+            --color-primary-purple: #8b5cf6; /* ม่วงไฟฟ้า */
+            --color-secondary-cyan: #2dd4bf; /* เขียวเทอร์ควอร์ซ */
+            --color-dark-bg: #030712; /* เกือบดำ */
+            --color-light-text: #f3f4f6;
+            --color-mid-text: #6b7280;
+            --font-mono: 'Space Mono', monospace;
+        }
+
+        @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap');
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--color-dark-bg);
+            color: var(--color-light-text);
+            font-family: var(--font-mono);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            position: relative;
+            text-shadow: 0 0 1px var(--color-dark-bg);
+        }
+
+        /* --- Global Sci-Fi Effects --- */
+        
+        .ambient-glow {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            width: 80vw;
+            height: 80vh;
+            background: radial-gradient(circle at center, rgba(139, 92, 246, 0.08) 0%, rgba(3, 7, 18, 0) 70%);
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            animation: glitch-bg 15s infinite alternate;
+            z-index: -1;
+        }
+        
+        @keyframes glitch-bg {
+            0% { transform: translate(-50%, -50%) scale(1); opacity: 0.1; }
+            50% { transform: translate(-50.5%, -50.5%) scale(1.02); opacity: 0.15; }
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 0.1; }
+        }
+
+        body::before { /* Scanline */
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(0deg, rgba(45, 212, 191, 0.05), rgba(45, 212, 191, 0.05) 1px, transparent 2px, transparent 4px);
+            pointer-events: none;
+            z-index: 100;
+        }
+        
+        body::after { /* Static Noise */
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.05;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="1" result="f" /><feColorMatrix in="f" type="matrix" values="0 0 0 0 0, 0 0 0 0 0, 0 0 0 0 0, 0 0 0 -1 1" /></filter><rect width="100" height="100" filter="url(#n)" opacity="0.3" /></svg>');
+            pointer-events: none;
+            z-index: 101;
+            animation: noise-shift 0.5s infinite alternate;
+        }
+
+        @keyframes noise-shift {
+            0% { background-position: 0 0; }
+            100% { background-position: 50px 50px; }
+        }
+
+        /* --- Header & Navigation --- */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid rgba(139, 92, 246, 0.2);
+            z-index: 10;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: 0.2rem;
+            text-transform: uppercase;
+            color: var(--color-light-text);
+            position: relative;
+            cursor: default;
+        }
+
+        .logo .x {
+            color: var(--color-primary-purple);
+            text-shadow: 0 0 8px var(--color-primary-purple);
+        }
+        
+        nav a {
+            color: var(--color-mid-text);
+            text-decoration: none;
+            margin-left: 1.5rem;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05rem;
+            transition: color 0.3s, text-shadow 0.3s;
+            cursor: pointer;
+        }
+
+        nav a:hover, nav a.active {
+            color: var(--color-secondary-cyan);
+            text-shadow: 0 0 5px var(--color-secondary-cyan);
+        }
+
+        /* --- Main Content Layout --- */
+        main {
+            flex-grow: 1;
+            display: flex;
+            padding: 2rem;
+            max-width: 1400px;
+            width: 100%;
+            margin: 0 auto;
+            gap: 2rem;
+        }
+
+        .data-section {
+            flex: 2;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        /* Data Panels */
+        .data-panel {
+            background: rgba(45, 212, 191, 0.05);
+            border: 1px solid rgba(45, 212, 191, 0.3);
+            padding: 1.5rem;
+            box-shadow: 0 0 10px rgba(45, 212, 191, 0.2);
+            position: relative;
+        }
+        
+        .panel-title {
+            color: var(--color-secondary-cyan);
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            border-bottom: 1px dashed rgba(45, 212, 191, 0.5);
+            padding-bottom: 0.5rem;
+        }
+        
+        .data-panel table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+
+        .data-panel th, .data-panel td {
+            text-align: left;
+            padding: 0.5rem 0.25rem;
+            border-bottom: 1px dotted rgba(139, 92, 246, 0.2);
+        }
+
+        .data-panel th {
+            color: var(--color-primary-purple);
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+
+        /* Mock Chart/Graph Area */
+        .mock-chart {
+            height: 150px;
+            width: 100%;
+            background: repeating-linear-gradient(90deg, rgba(139, 92, 246, 0.1), rgba(139, 92, 246, 0.1) 1px, transparent 1px, transparent 10px);
+            border: 1px dashed var(--color-primary-purple);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .data-line {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 150%;
+            height: 100%;
+            background: linear-gradient(90deg, var(--color-secondary-cyan) 0%, var(--color-primary-purple) 50%, var(--color-secondary-cyan) 100%);
+            opacity: 0.3;
+            animation: line-move 10s linear infinite;
+        }
+
+        @keyframes line-move {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        
+        /* Specific Styles for Content */
+        .classification-echo { color: red; text-shadow: 0 0 5px red; font-weight: bold;}
+        .classification-secret { color: var(--color-primary-purple); font-weight: bold;}
+        .classification-restricted { color: var(--color-secondary-cyan); font-weight: bold;}
+        .classification-unclass { color: var(--color-mid-text);}
+        .status-on-leave { color: orange; font-style: italic; }
+
+        /* --- New Performance Panel Styles --- */
+        .performance-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+            font-size: 0.8rem;
+        }
+        
+        .perf-item {
+            border: 1px dashed rgba(139, 92, 246, 0.2);
+            padding: 0.75rem;
+        }
+        
+        .perf-title {
+            color: var(--color-primary-purple);
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+        }
+        
+        .perf-bar-container {
+            height: 8px;
+            background-color: rgba(45, 212, 191, 0.1);
+            margin-top: 0.25rem;
+            overflow: hidden;
+            border-radius: 2px;
+        }
+        
+        .perf-bar {
+            height: 100%;
+            width: 0%; /* Initial width set by JS */
+            background-color: var(--color-secondary-cyan);
+            transition: width 0.5s ease-out, background-color 0.5s ease;
+        }
+        
+        /* --- Command Console/Search --- */
+        .command-console {
+            flex: 1;
+            background: rgba(139, 92, 246, 0.05);
+            border: 1px solid var(--color-primary-purple);
+            padding: 1.5rem;
+            box-shadow: 0 0 15px rgba(139, 92, 246, 0.5);
+            margin-top: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        
+        #console-output {
+             flex-grow: 1;
+             height: 300px; 
+             overflow-y: auto;
+             font-size: 0.8rem;
+             white-space: pre-wrap;
+             color: var(--color-secondary-cyan);
+             border-bottom: 1px dashed rgba(139, 92, 246, 0.3);
+             padding-bottom: 1rem;
+        }
+
+        .command-input-group {
+            display: flex;
+            align-items: center;
+        }
+
+        #command-prompt {
+            color: var(--color-primary-purple);
+            font-weight: bold;
+            margin-right: 0.5rem;
+        }
+
+        #command-input {
+            background: transparent;
+            border: none;
+            color: var(--color-light-text);
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            flex-grow: 1;
+            caret-color: var(--color-secondary-cyan);
+            outline: none;
+        }
+
+        /* --- Footer --- */
+        footer {
+            text-align: center;
+            padding: 1rem;
+            margin-top: auto;
+            border-top: 1px solid rgba(139, 92, 246, 0.2);
+            color: var(--color-mid-text);
+            font-size: 0.75rem;
+        }
+
+        /* --- Responsive Design --- */
+        @media (max-width: 1024px) {
+            main { flex-direction: column; padding: 1rem; }
+            .command-console { order: 1; margin-top: 0; }
+            .data-section { order: 2; }
+            .performance-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 600px) {
+            nav { flex-wrap: wrap; justify-content: flex-end; }
+            nav a { margin-left: 0.5rem; margin-top: 0.5rem; font-size: 0.75rem; }
+            .panel-title { font-size: 1rem; }
+            .data-panel th, .data-panel td { font-size: 0.7rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="ambient-glow"></div>
+
+    <header>
+        <div class="logo">HEXAX / <span class="x">ARCHIVE</span></div>
+        <nav>
+            <a id="nav-home" onclick="navigateTo('HOME')" href="#">HOME</a>
+            <a id="nav-archive" class="active" onclick="navigateTo('ARCHIVE')" href="#">ARCHIVE</a>
+            <a id="nav-access" onclick="navigateTo('ACCESS')" href="#">ACCESS</a>
+            <a id="nav-contact" onclick="navigateTo('CONTACT')" href="#">CONTACT</a>
+        </nav>
+    </header>
+
+    <main>
+        <section class="data-section">
+            
+            <div class="data-panel">
+                <p class="panel-title">System Performance Monitoring: Ironforge Node</p>
+                <div class="performance-grid">
+                    
+                    <div class="perf-item">
+                        <p class="perf-title">CPU: AMD Threadripper 7995 WX (96C * 16)</p>
+                        <p>Usage: <span id="cpu-usage-value">0.0</span>% | Temp: <span id="cpu-temp-value">0</span>°C</p>
+                        <div class="perf-bar-container"><div id="cpu-bar" class="perf-bar"></div></div>
+                    </div>
+                    
+                    <div class="perf-item">
+                        <p class="perf-title">GPU: NVIDIA Ada 6000 (x64 Cluster)</p>
+                        <p>Usage: <span id="gpu-usage-value">0.0</span>% | VRAM Util: <span id="gpu-vram-value">0</span>%</p>
+                        <div class="perf-bar-container"><div id="gpu-bar" class="perf-bar"></div></div>
+                    </div>
+                    
+                    <div class="perf-item" style="grid-column: 1 / 3;">
+                        <p class="perf-title">Memory: System RAM (32 TB Total)</p>
+                        <p>Used: <span id="ram-used-value">0.00</span> TB | Free: <span id="ram-free-value">32.00</span> TB</p>
+                        <div class="perf-bar-container"><div id="ram-bar" class="perf-bar"></div></div>
+                    </div>
+                </div>
+            </div>
+            
+            <section id="ironforge-overview" class="data-panel" style="margin-bottom: 0;">
+              <p class="panel-title">Ironforge — Laboratory Status</p>
+              <p>Ironforge เป็น node วิจัย/จัดเก็บข้อมูลของโครงการ <strong>HEXAX</strong> — เก็บ memory fragments, prototype modules, และบันทึกการทดลองเชิงลับ</p>
+              <ul style="list-style-type: '>> '; padding-left: 1.5rem; color: var(--color-light-text);">
+                <li><strong>Location:</strong> Ironforge Lab — Secure Node</li>
+                <li><strong>Key systems:</strong> HexVault, R-MOD Bench, Imaging Rig 2, Security Mesh</li>
+                <li><strong>Current Alert:</strong> <span class="classification-restricted">RESTRICTED</span> — Vault anomaly (slot #17)</li>
+              </ul>
+            </section>
+
+            <div class="data-panel">
+              <p class="panel-title">Archive Index: Artifacts & Files (AF-77D)</p>
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Tags</th>
+                    <th>Classification</th>
+                    <th>Summary Excerpt</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td><span class="classification-restricted">HEX-IFG-0A3F1C</span></td><td>prototype, hardware</td><td>RESTRICTED</td><td>R-MOD v0.9. Creates resonant field. Needs power-cycle.</td></tr>
+                  <tr><td><span class="classification-secret">HEX-IFG-3B7D22</span></td><td>memfragment, audio</td><td>SECRET</td><td>Fragment A-17: "You should not have seen this."</td></tr>
+                  <tr><td><span class="classification-restricted">HEX-IFG-114E9C</span></td><td>imaging, anomaly</td><td>RESTRICTED</td><td>Spectral Image: Energy void at 3.17–3.22 µm.</td></tr>
+                  <tr><td><span class="classification-secret">HEX-IFG-7F2A0B</span></td><td>experiment-log, IRONWELL</td><td>SECRET</td><td>Log #47: Lattice spike +12.8σ. ERR:ECHO-LOCK.</td></tr>
+                  <tr><td><span class="classification-restricted">HEX-IFG-9C0D55</span></td><td>schematic, electronics</td><td>RESTRICTED</td><td>Schematic: R-MOD interface (rev B). Warning on pin 4-7.</td></tr>
+                  <tr><td><span class="classification-unclass">HEX-IFG-A1D3E2</span></td><td>audio, ambience</td><td>UNCLASS</td><td>Keypress Ambient (typewriter.wav). UX-sfx loop.</td></tr>
+                  <tr><td><span class="classification-secret">HEX-IFG-C5B8F0</span></td><td>personnel, lead-researcher</td><td>SECRET</td><td>Dr. M. Vell. Status: <span class="status-on-leave">On Leave</span>.</td></tr>
+                  <tr><td><span class="classification-restricted">HEX-IFG-D2E4B7</span></td><td>access, security</td><td>RESTRICTED</td><td>Access Log: Vault Door 3 (UID: 0xFFAA33).</td></tr>
+                   <tr><td><span class="classification-echo">HEX-IFG-E0F9A9</span></td><td>encrypted, anomaly</td><td><span class="classification-echo">ECHO</span></td><td>64B Encrypted String. Pattern repeat. DO NOT EXECUTE.</td></tr>
+                  <tr><td><span class="classification-unclass">HEX-IFG-F1B4C3</span></td><td>note, observation</td><td>UNCLASS</td><td>Night Shift Note: "คลื่นกระซิบ" (whispering waves).</td></tr>
+                </tbody>
+              </table>
+            </div>
+            
+            <div class="data-panel">
+              <p class="panel-title">Security Trace: Critical Events</p>
+              <p style="color: var(--color-primary-purple);">
+                [TRACE] Vault slot #17 accessed at <span style="color: var(--color-secondary-cyan);">2025-10-03 02:46</span> by <code>UID: 0xFFAA33</code> — Unmatched.<br>
+                [TRACE] Firewall Rule <span style="color: var(--color-secondary-cyan);">FW-HX-77</span> Suspended (02:49).
+              </p>
+            </div>
+            
+            <div class="data-panel">
+                <p class="panel-title">Data Stream Anomaly Trend</p>
+                <div class="mock-chart">
+                    <div class="data-line"></div>
+                </div>
+            </div>
+
+        </section>
+
+        <section class="command-console">
+            <pre id="console-output">
+</pre>
+            <div class="command-input-group">
+                <span id="command-prompt">C:\HEXAX\DATA></span>
+                <input type="text" id="command-input" placeholder="Type command here..." autofocus>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>© 2025 HEXAX Initiative. Designed by Koma. | <span id="system-status" class="classification-restricted">SYSTEM READY</span></p>
+    </footer>
+
+    <script>
+        // --- JavaScript Core Logic ---
+        const consoleOutput = document.getElementById('console-output');
+        const commandInput = document.getElementById('command-input');
+        const systemStatus = document.getElementById('system-status');
+        const commandPrompt = document.getElementById('command-prompt');
+
+        // Performance DOM Elements
+        const cpuBar = document.getElementById('cpu-bar');
+        const cpuUsageValue = document.getElementById('cpu-usage-value');
+        const cpuTempValue = document.getElementById('cpu-temp-value');
+        const gpuBar = document.getElementById('gpu-bar');
+        const gpuUsageValue = document.getElementById('gpu-usage-value');
+        const gpuVramValue = document.getElementById('gpu-vram-value');
+        const ramBar = document.getElementById('ram-bar');
+        const ramUsedValue = document.getElementById('ram-used-value');
+        const ramFreeValue = document.getElementById('ram-free-value');
+        
+        const TOTAL_RAM_TB = 32.00;
+
+        let currentPromptPath = 'C:\\HEXAX\\DATA>';
+        let typewriterInterval;
+        let commandHistory = [];
+        let historyIndex = -1;
+        let streamActive = true; // ควบคุมการรัน Stream Log
+
+        // Full Metadata for Console Search/Access (same as before)
+        const artifactMetadata = {
+            '0A3F1C': { name: 'R-MOD v0.9', class: 'RESTRICTED', tags: 'prototype, hardware, resonance', summary: 'Resonant module prototype; needs power-cycle every 72h.' },
+            '3B7D22': { name: 'Fragment A-17', class: 'SECRET', tags: 'memfragment, audio, transcript', summary: 'Partial audio/transcript; has voice repeat: "You should not have seen this."' },
+            '114E9C': { name: 'IR-Spectrum-Theta', class: 'RESTRICTED', tags: 'imaging, infrared, anomaly', summary: 'Image showing "energy void" at 3.17–3.22 µm.' },
+            '7F2A0B': { name: 'Log: Experiment #47', class: 'SECRET', tags: 'experiment-log, IRONWELL', summary: 'Lattice coherence spike; failed shutdown with ERR:ECHO-LOCK.' },
+            '9C0D55': { name: 'Schematic: R-MOD', class: 'RESTRICTED', tags: 'schematic, electronics', summary: 'R-MOD interface diagram (rev B). Warning on bridging pin 4-7.' },
+            'A1D3E2': { name: 'Audio: Keypress', class: 'UNCLASS', tags: 'audio, ambience', summary: 'Keyboard ambient loop (8s). Used for UX-sfx.' },
+            'C5B8F0': { name: 'Dossier: Dr. Vell', class: 'SECRET', tags: 'personnel, lead-researcher', summary: 'Head Researcher M. Vell profile; marked on leave.' },
+            'D2E4B7': { name: 'Access Log: Vault 3', class: 'RESTRICTED', tags: 'access, security, forensic', summary: 'Log of Vault slot #17 access by unidentified UID 0xFFAA33.' },
+            'E0F9A9': { name: 'Encrypted String (64B)', class: 'ECHO', tags: 'encrypted, fragment, anomaly', summary: '64B data block. Pattern repeat. MARKED ECHO; DO NOT EXECUTE.' },
+            'F1B4C3': { name: 'Note: Night Shift', class: 'UNCLASS', tags: 'note, observation', summary: 'Technician note regarding "คลื่นกระซิบ" (whispering waves).' }
+        };
+
+        // --- Performance Monitoring Logic (The Fluctuating Data) ---
+        function updatePerformanceMetrics() {
+            // CPU (High usage due to simulation/analysis)
+            const cpuUsage = Math.floor(Math.random() * 40) + 50; // 50% to 90%
+            const cpuTemp = Math.floor(Math.random() * 15) + 65; // 65°C to 80°C
+
+            // GPU (Heavy load due to x64 cluster rendering/processing)
+            const gpuUsage = Math.floor(Math.random() * 50) + 45; // 45% to 95%
+            const gpuVramUtil = Math.floor(Math.random() * 20) + 70; // 70% to 90%
+
+            // RAM (32 TB Total)
+            const ramUsedPercent = Math.floor(Math.random() * 30) + 40; // 40% to 70% used
+            const ramUsedTB = (TOTAL_RAM_TB * (ramUsedPercent / 100)).toFixed(2);
+            const ramFreeTB = (TOTAL_RAM_TB - parseFloat(ramUsedTB)).toFixed(2);
+            
+            // -----------------------------------------------------
+            // Update DOM
+            // CPU
+            cpuBar.style.width = `${cpuUsage}%`;
+            cpuBar.style.backgroundColor = cpuUsage > 80 ? 'red' : 'var(--color-secondary-cyan)';
+            cpuUsageValue.textContent = cpuUsage.toFixed(1);
+            cpuTempValue.textContent = cpuTemp;
+
+            // GPU
+            gpuBar.style.width = `${gpuUsage}%`;
+            gpuBar.style.backgroundColor = gpuUsage > 90 ? 'red' : 'var(--color-primary-purple)';
+            gpuUsageValue.textContent = gpuUsage.toFixed(1);
+            gpuVramValue.textContent = gpuVramUtil;
+
+            // RAM
+            ramBar.style.width = `${ramUsedPercent}%`;
+            ramBar.style.backgroundColor = ramUsedPercent > 70 ? 'orange' : 'var(--color-secondary-cyan)';
+            ramUsedValue.textContent = ramUsedTB;
+            ramFreeValue.textContent = ramFreeTB;
+        }
+        
+        // Start monitoring updates every 1.5 seconds
+        setInterval(updatePerformanceMetrics, 1500); 
+
+        // --- New: Automated Log Stream Logic ---
+        const artifactIDs = Object.keys(artifactMetadata);
+        const logTemplates = [
+            '[HFX-12] INDEXING: HexVault/slot_#{{ID}} - Status: SYNC_OK (Check: {{CHECK}})',
+            '[HFX-12] SCAN: Artifact HEX-IFG-{{ID}} - Checksum: {{CHECKSUM}} (PASS)',
+            '[HFX-12] INDEXING: {{ID}} - Tags: ({{TAGS}}) - Progress: {{PERCENT}}%',
+            '[HFX-12] INFO: Server Load {{LOAD}}% - RAM: {{RAM}} TB - Status: ACTIVE',
+            '[HFX-12] TRACE: R-MOD Bench - Power Cycle Timer: {{TIMER}} hrs remaining'
+        ];
+
+        function startConsoleStream() {
+            if (!streamActive) return;
+
+            // Stop typewriter effect if it's running
+            if (typewriterInterval) {
+                clearTimeout(typewriterInterval);
+                typewriterInterval = null;
+            }
+
+            const template = logTemplates[Math.floor(Math.random() * logTemplates.length)];
+            const randomID = artifactIDs[Math.floor(Math.random() * artifactIDs.length)];
+            const randomCheck = Math.floor(Math.random() * 1000) + 100;
+            const randomChecksum = Math.random().toString(16).substring(2, 8);
+            const randomTags = artifactMetadata[randomID].tags.split(',')[0].trim();
+            const randomPercent = Math.floor(Math.random() * 100);
+            const randomLoad = Math.floor(Math.random() * 10) + 5;
+            const currentRam = ramUsedValue.textContent;
+            const randomTimer = Math.floor(Math.random() * 72);
+
+            let logMessage = template
+                .replace('{{ID}}', randomID)
+                .replace('{{CHECK}}', randomCheck)
+                .replace('{{CHECKSUM}}', randomChecksum)
+                .replace('{{TAGS}}', randomTags)
+                .replace('{{PERCENT}}', randomPercent)
+                .replace('{{LOAD}}', randomLoad)
+                .replace('{{RAM}}', currentRam)
+                .replace('{{TIMER}}', randomTimer);
+            
+            // Add warning for ECHO
+            if (randomID === 'E0F9A9' && Math.random() < 0.3) {
+                logMessage = `[HFX-12] <CRITICAL> Artifact E0F9A9 - Classification: ECHO - ALERT: Persistence Detected`;
+            }
+
+            consoleOutput.textContent += logMessage + '\n';
+            
+            // Limit output size to prevent lag (keep max 100 lines)
+            const lines = consoleOutput.textContent.split('\n');
+            if (lines.length > 100) {
+                consoleOutput.textContent = lines.slice(lines.length - 100).join('\n');
+            }
+            
+            consoleOutput.scrollTop = consoleOutput.scrollHeight;
+        }
+
+
+        // --- Initial Typewriter Sequence (UX Snippet 9) ---
+        const initialCommands = [
+            '> INIT: HEXAX NODE — Ironforge',
+            '> AUTH: <RESTRICTED> — AWAITING CREDENTIALS',
+            '> RETRIEVING: HexVault / slot_17',
+            '> STATUS: MEMORY FRAGMENT FOUND — CLASS: SECRET',
+            '> NOTE: ACCESS TOKEN UNIDENTIFIED — FLAG: ECHO',
+            '>> Type HELP for console commands.'
+        ];
+        
+        let lineIndex = 0;
+        let charIndex = 0;
+        
+        function typeInitialOutput() {
+            if (lineIndex < initialCommands.length) {
+                const currentLine = initialCommands[lineIndex];
+
+                if (charIndex < currentLine.length) {
+                    // Type character
+                    consoleOutput.textContent += currentLine.charAt(charIndex);
+                    charIndex++;
+                    typewriterInterval = setTimeout(typeInitialOutput, 30);
+                } else {
+                    // Line finished
+                    consoleOutput.textContent += '\n';
+                    lineIndex++;
+                    charIndex = 0;
+                    const lineDelay = (lineIndex === 4) ? 800 : 300; 
+                    typewriterInterval = setTimeout(typeInitialOutput, lineDelay);
+                }
+            } else {
+                // All lines finished, set prompt
+                consoleOutput.textContent += '\n';
+                commandPrompt.textContent = currentPromptPath + ' ';
+                commandInput.focus();
+                commandInput.style.opacity = '1';
+                // เริ่ม Log Stream รัวๆ หลัง Initial Sequence จบ
+                setInterval(startConsoleStream, 500); 
+            }
+        }
+
+        // --- Command Execution Logic ---
+        commandInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                const command = commandInput.value.trim();
+                const upperCommand = command.toUpperCase();
+                commandInput.value = '';
+                commandHistory.unshift(command);
+                historyIndex = -1;
+                
+                // Clear the command prompt line before appending response
+                consoleOutput.textContent = consoleOutput.textContent.replace(currentPromptPath + ' ', '');
+
+                // Append command to output
+                consoleOutput.textContent += currentPromptPath + ' ' + command + '\n';
+                
+                let response = '';
+                
+                if (upperCommand === 'HELP') {
+                    response = 'Available Commands:\n - SEARCH [ID/Query]: Find data fragments or artifacts.\n - STATUS: Display system health and security traces.\n - ACCESS [ID]: Attempt to open classified files.\n - MONITOR: Display live system performance (CPU/GPU/RAM).\n - STREAM [ON/OFF]: Control HFX-12 Automated Log.';
+                } else if (upperCommand === 'STATUS') {
+                    response = 'SYSTEM HEALTH:\n[ OK ] Archive Data Integrity: 99.8%\n[ OK ] Uplink Latency: 45ms (Optimal).\n[WARN] Anomaly Count: 3 (Unresolved).\n\nSECURITY TRACE (See data panel for detail):\nVault slot #17 accessed by UID 0xFFAA33 (Unmatched). Firewall Rule FW-HX-77 suspended.';
+                } else if (upperCommand === 'MONITOR') {
+                    const currentCpu = cpuUsageValue.textContent;
+                    const currentGpu = gpuUsageValue.textContent;
+                    const currentRam = ramUsedValue.textContent;
+                    response = `LIVE MONITORING DATA:\nCPU Usage: ${currentCpu}% | GPU Usage: ${currentGpu}%\nRAM Util: ${currentRam} TB / ${TOTAL_RAM_TB} TB (Fluctuating)`;
+                } else if (upperCommand.startsWith('STREAM')) {
+                    const action = upperCommand.substring(7).trim();
+                    if (action === 'OFF') {
+                        streamActive = false;
+                        response = '[ INFO ] HFX-12 Automated Log Stream Halted.';
+                    } else if (action === 'ON') {
+                        streamActive = true;
+                        response = '[ OK ] HFX-12 Automated Log Stream Resumed.';
+                    } else {
+                        response = '[ ERROR ] Invalid STREAM command. Use STREAM ON or STREAM OFF.';
+                    }
+                } else if (upperCommand.startsWith('SEARCH')) {
+                    const query = upperCommand.substring(7).trim();
+                    const idMatch = query.match(/[0-9A-F]{6}/);
+                    // Search logic remains the same...
+                    if (idMatch && artifactMetadata[idMatch[0]]) {
+                        const meta = artifactMetadata[idMatch[0]];
+                        response = `[ OK ] Artifact found: ${meta.name}\n ID: HEX-IFG-${idMatch[0]}\n Classification: ${meta.class}\n Tags: ${meta.tags}\n Summary: ${meta.summary}`;
+                        if (meta.class === 'ECHO') {
+                            response += `\n[ CRITICAL WARNING ] ${meta.name} is marked ECHO. DO NOT EXECUTE.`;
+                        }
+                    } else if (query.length > 3) {
+                         const filtered = Object.values(artifactMetadata).filter(meta => 
+                            meta.name.toUpperCase().includes(query) || meta.tags.toUpperCase().includes(query)
+                         );
+                         response = `[ OK ] Searching index for '${query}'... Found ${filtered.length} related entries.`;
+                    } else {
+                         response = '[ ERROR ] Search query too short or ID not found. Use a 6-digit HEX ID or keyword.';
+                    }
+                } else if (upperCommand.startsWith('ACCESS')) {
+                    // Access logic remains the same...
+                    const target = upperCommand.substring(7).trim();
+                    const targetID = target.match(/[0-9A-F]{6}/)?.[0];
+                    const meta = targetID ? artifactMetadata[targetID] : null;
+
+                    if (meta && (meta.class === 'SECRET' || meta.class === 'ECHO')) {
+                        response = `[ FAIL ] Access to ${target} denied. Clearance Level 6 (TOP SECRET) required. Current Clearance: LEVEL 3.`;
+                    } else if (meta) {
+                        response = `[ OK ] Accessing ${target}... Opening simulated file preview. Classification: ${meta.class}.`;
+                    } else {
+                        response = `[ ERROR ] File ID not recognized: ${target}.`;
+                    }
+                } else if (upperCommand === 'EXIT') {
+                    response = 'Session terminating... Connection closed.\n----------------------------------------';
+                    systemStatus.textContent = 'SYSTEM OFFLINE';
+                    systemStatus.classList.remove('classification-restricted');
+                    commandInput.disabled = true;
+                    streamActive = false; // Stop stream on exit
+                } else {
+                    response = `[ ERROR ] Command not recognized: ${command}. Type 'HELP' for a list of available commands.`;
+                }
+
+                // Append response and new prompt
+                consoleOutput.textContent += response + '\n\n' + currentPromptPath + ' ';
+                consoleOutput.scrollTop = consoleOutput.scrollHeight; 
+            }
+        });
+        
+        // --- History Navigation (Up/Down arrows) ---
+        commandInput.addEventListener('keydown', function(e) {
+            if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                if (historyIndex < commandHistory.length - 1) {
+                    historyIndex++;
+                    commandInput.value = commandHistory[historyIndex];
+                }
+            } else if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                if (historyIndex > 0) {
+                    historyIndex--;
+                    commandInput.value = commandHistory[historyIndex];
+                } else if (historyIndex === 0) {
+                    historyIndex = -1;
+                    commandInput.value = '';
+                }
+            }
+        });
+
+        // --- Navigation Logic (Menu Links) ---
+        function navigateTo(target) {
+            let status = '';
+            
+            // Append command to console first (simulate user clicking/typing)
+            consoleOutput.textContent += `${currentPromptPath} NAVIGATE ${target}\n`;
+            
+            if (target === 'ARCHIVE') {
+                status = '[ INFO ] Already at Archive Root.';
+            } else if (target === 'ACCESS') {
+                status = '[ FAIL ] Access denied: Insufficient clearance for module: ACCESS. Clearance Level 6 required.';
+            } else {
+                status = `[ OK ] Redirecting to module: ${target}. (Simulated)`;
+            }
+
+            // Append status and new prompt
+            consoleOutput.textContent += status + '\n\n' + currentPromptPath + ' ';
+            consoleOutput.scrollTop = consoleOutput.scrollHeight;
+            
+            // Highlight active link
+            document.querySelectorAll('nav a').forEach(a => a.classList.remove('active'));
+            document.getElementById(`nav-${target.toLowerCase()}`).classList.add('active');
+        }
+        window.navigateTo = navigateTo; // ทำให้ฟังก์ชันสามารถถูกเรียกจาก onclick ได้
+
+        // --- Initialization ---
+        window.onload = () => {
+             // ซ่อน input ชั่วคราวระหว่าง Typewriter
+             commandInput.style.opacity = '0';
+             // อัปเดตเมตริกเริ่มต้นก่อนเริ่ม Typewriter
+             updatePerformanceMetrics();
+             // เริ่ม Typewriter effect สำหรับข้อความเริ่มต้น
+             typeInitialOutput();
+        };
+    </script>
+
+</body>
+</html>
